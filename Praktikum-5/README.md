@@ -1,45 +1,32 @@
-# Praktikum 4 - Pemrograman Mobile
+# Praktikum 5 - Pemrograman Mobile
+
+## Identitas Mahasiswa
+- **Nama:** Virgi Alfarizky
+- **NIM:** 20240801063
+- **Kelompok / Kelas:** Kelompok 9 / KH001
 
 ## Deskripsi
-Praktikum ini mengembangkan aplikasi Flutter yang terintegrasi dengan REST API menggunakan Model dan Service terpisah. Implementasi mencakup pengelolaan data User melalui operasi CRUD serta pengambilan dan penghapusan data Admin menggunakan API.
+Praktikum ini mengembangkan aplikasi Flutter dari praktikum sebelumnya dengan mengubah input data statis menjadi form input dinamis yang terhubung dengan Firebase Cloud Firestore. Pengguna dapat memasukkan data melalui antarmuka aplikasi, melakukan validasi input, dan menyimpannya langsung ke dalam database Firestore.
 
 ## Implementasi
-- **Model User:** Mengelola data User dengan properti ID, Name, Email, dan City.
-- **User Service:** Mengimplementasikan operasi GET, POST, PUT, PATCH, dan DELETE menggunakan REST API.
-- **Model Admin:** Membuat Model Admin terpisah dengan properti ID, Name, Email, dan Department serta konversi data JSON melalui `Admin.fromJson()`.
-- **Admin Service:** Mengimplementasikan pengambilan seluruh data Admin, pengambilan Admin berdasarkan ID, dan penghapusan Admin.
-- **ID Berdasarkan NIM:** Menggunakan tiga digit terakhir NIM (273) sebagai variabel N, dengan ID User 1273 dan ID Admin 2273.
-- **Data Display:** Menampilkan daftar User dan Admin serta detail data berdasarkan ID.
-- **Data Management:** Mengimplementasikan perubahan dan penghapusan data User serta penghapusan data Admin.
+- **Input Form Dinamis:** Menggunakan widget TextFormField untuk menerima input Nama, NIM, Lokasi, dan Mata Kuliah.
+- **Dropdown Keterangan Kehadiran:** Menggunakan DropdownButtonFormField dengan pilihan status kehadiran (Hadir, Izin, Sakit).
+- **Validasi Input:** Menerapkan validasi pada seluruh field wajib agar data kosong tidak dapat dikirim ke database.
+- **Integrasi Cloud Firestore:** Menyimpan seluruh data form pengguna ke dalam collection praktikum melalui fungsi simpanData().
+- **Notifikasi & Reset Form:** Menampilkan SnackBar notifikasi ketika penyimpanan berhasil maupun gagal, serta mengosongkan kembali seluruh field input setelah proses penyimpanan sukses.
 
 ## Hasil
-Aplikasi berhasil mengimplementasikan pengelolaan data User dan Admin menggunakan REST API. Data ditampilkan melalui antarmuka Flutter, termasuk daftar dan detail data berdasarkan ID, serta pengujian operasi perubahan dan penghapusan data sesuai ketentuan praktikum.
+Aplikasi berhasil menampilkan form input data mahasiswa beserta validasinya, mengirimkan data ke Firebase Cloud Firestore (collection praktikum), memberikan umpan balik notifikasi secara langsung, dan mereset form setelah data tersimpan.
 
 ## Teknologi
 - Flutter
 - Dart
-- REST API
-- HTTP
+- Firebase Core
+- Cloud Firestore
 
 ## Struktur File
 ```text
 lib/
-├── constants/
-│   └── colors.dart
-├── l10n/
-│   ├── app_en.arb
-│   ├── app_id.arb
-│   └── ...
-├── models/
-│   ├── admin_model.dart
-│   └── user_model.dart
-├── services/
-│   ├── admin_service.dart
-│   └── api_service.dart
-├── theme/
-│   └── app_theme.dart
-├── widgets/
-│   └── app_button.dart
 ├── firebase_options.dart
 └── main.dart
 ```
