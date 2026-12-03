@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -28,15 +25,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -50,18 +41,46 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyASa4phXGdokmKvKUzfrdpAebwPn9gXJig',
-    appId: '1:961883769025:android:9beecd1fd56abdf1b2ac40',
-    messagingSenderId: '961883769025',
-    projectId: 'praktikum-pemmob',
-    storageBucket: 'praktikum-pemmob.firebasestorage.app',
+    apiKey: 'AIzaSyCnNI9zRfx5mhZuo6gJh7Z63eYhcdnwQEs',
+    appId: '1:680866929946:android:896fce917dd1cd242aa0a3',
+    messagingSenderId: '680866929946',
+    projectId: 'flutter-praktikum-fc465',
+    storageBucket: 'flutter-praktikum-fc465.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAgvj5FQxBuGtGupBHADGo4OWa59LSxYuA',
-    appId: '1:961883769025:ios:bdff30ac57f940d9b2ac40',
-    messagingSenderId: '961883769025',
-    projectId: 'praktikum-pemmob',
-    storageBucket: 'praktikum-pemmob.firebasestorage.app',
-    iosBundleId: 'com.example.praktikum2virgi',
+    apiKey: 'AIzaSyAB1lFrj6bRoLO6R8mhnPGKj1F7ra_J_bA',
+    appId: '1:680866929946:ios:f6c87f4ebbdcf4c82aa0a3',
+    messagingSenderId: '680866929946',
+    projectId: 'flutter-praktikum-fc465',
+    storageBucket: 'flutter-praktikum-fc465.firebasestorage.app',
+    iosClientId: '680866929946-mpjqlomk4309ei6mhmo60koufhsi2ldq.apps.googleusercontent.com',
+    iosBundleId: 'com.example.pemmobvirgi',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyD0S1Jm6CiNPFVozoec1LckUma-tK0Eb84',
+    appId: '1:680866929946:web:33f0f21326c4d5b02aa0a3',
+    messagingSenderId: '680866929946',
+    projectId: 'flutter-praktikum-fc465',
+    authDomain: 'flutter-praktikum-fc465.firebaseapp.com',
+    storageBucket: 'flutter-praktikum-fc465.firebasestorage.app',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyAB1lFrj6bRoLO6R8mhnPGKj1F7ra_J_bA',
+    appId: '1:680866929946:ios:f6c87f4ebbdcf4c82aa0a3',
+    messagingSenderId: '680866929946',
+    projectId: 'flutter-praktikum-fc465',
+    storageBucket: 'flutter-praktikum-fc465.firebasestorage.app',
+    iosClientId: '680866929946-mpjqlomk4309ei6mhmo60koufhsi2ldq.apps.googleusercontent.com',
+    iosBundleId: 'com.example.pemmobvirgi',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyD0S1Jm6CiNPFVozoec1LckUma-tK0Eb84',
+    appId: '1:680866929946:web:f2c20fbe601d8f942aa0a3',
+    messagingSenderId: '680866929946',
+    projectId: 'flutter-praktikum-fc465',
+    authDomain: 'flutter-praktikum-fc465.firebaseapp.com',
+    storageBucket: 'flutter-praktikum-fc465.firebasestorage.app',
   );
 }

@@ -1,21 +1,26 @@
-
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 
 import '../models/admin_model.dart';
 
+typedef AdminMap = Map<String, dynamic>;
+
 class AdminService {
   static const String fileName = 'admins.json';
 
-  // Mendapatkan file admins.json dari internal storage aplikasi.
+  // Penyimpanan sementara di memori khusus untuk Web (Chrome).
+  static List<dynamic>? _webMemoryAdmins;
+
+  // Mendapatkan file admins.json dari internal storage aplikasi (Non-Web).
   static Future<File> getLocalFile() async {
     final directory = await getApplicationDocumentsDirectory();
     return File('${directory.path}/$fileName');
   }
 
-  // Menginisialisasi file admins.json jika belum tersedia.
+  // Menginisialisasi file admins.json jika belum tersedia (Non-Web).
   static Future<File> _ensureFileInitialized() async {
     final file = await getLocalFile();
 
@@ -28,8 +33,15 @@ class AdminService {
     return file;
   }
 
-  // Membaca seluruh data Admin dari file JSON.
+  // Membaca seluruh data Admin dari file JSON atau memori Web.
   static Future<List<dynamic>> _readJsonFile() async {
+    if (kIsWeb) {
+      _webMemoryAdmins ??= _defaultAdmins
+          .map((item) => AdminMap.from(item))
+          .toList();
+      return _webMemoryAdmins!;
+    }
+
     final file = await _ensureFileInitialized();
     final contents = await file.readAsString();
 
@@ -44,8 +56,13 @@ class AdminService {
     return decodedData;
   }
 
-  // Menyimpan perubahan data Admin ke file JSON.
+  // Menyimpan perubahan data Admin ke file JSON atau memori Web.
   static Future<void> _writeJsonFile(List<dynamic> admins) async {
+    if (kIsWeb) {
+      _webMemoryAdmins = admins;
+      return;
+    }
+
     final file = await getLocalFile();
 
     await file.writeAsString(
@@ -62,7 +79,7 @@ class AdminService {
     return admins
         .map(
           (json) => Admin.fromJson(
-            Map<String, dynamic>.from(json),
+            AdminMap.from(json),
           ),
         )
         .toList();
@@ -110,12 +127,23 @@ class AdminService {
 
   // Mendapatkan lokasi file JSON untuk keperluan pengujian.
   static Future<String> getJsonFilePath() async {
+    if (kIsWeb) {
+      return 'web_memory://$fileName';
+    }
+
     final file = await getLocalFile();
     return file.path;
   }
 
   // Mengembalikan data Admin ke kondisi awal.
   static Future<void> resetToDefault() async {
+    if (kIsWeb) {
+      _webMemoryAdmins = _defaultAdmins
+          .map((item) => AdminMap.from(item))
+          .toList();
+      return;
+    }
+
     final file = await getLocalFile();
 
     if (await file.exists()) {
@@ -126,7 +154,7 @@ class AdminService {
   }
 
   // Data awal Admin jika file belum tersedia.
-  static final List<Map<String, dynamic>> _defaultAdmins = [
+  static final List<AdminMap> _defaultAdmins = [
     {
       'id': 2001,
       'name': 'Admin One',

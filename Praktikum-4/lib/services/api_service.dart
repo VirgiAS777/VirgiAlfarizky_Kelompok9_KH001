@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+
+typedef UserMap = Map<String, dynamic>;
 
 class ApiService {
   static const String baseUrl = 'https://jsonplaceholder.typicode.com';
@@ -12,7 +15,10 @@ class ApiService {
   static const int nimLastThreeDigits = 273;
   static const int userIdFromNim = 1000 + nimLastThreeDigits;
 
-  // Mendapatkan file users.json di internal storage perangkat.
+  // Penyimpanan sementara di memori khusus untuk Web (Chrome).
+  static List<dynamic>? _webMemoryUsers;
+
+  // Mendapatkan file users.json di internal storage perangkat (Non-Web).
   static Future<File> getLocalFile() async {
     final directory = await getApplicationDocumentsDirectory();
     return File('${directory.path}/$fileName');
@@ -20,44 +26,51 @@ class ApiService {
 
   // Mendapatkan path lengkap file JSON.
   static Future<String> getJsonFilePath() async {
+    if (kIsWeb) {
+      return 'web_memory://$fileName';
+    }
     final file = await getLocalFile();
     return file.path;
   }
 
-  // Inisialisasi users.json jika belum tersedia.
+  // Mengambil data awal dari API atau fallback ke _defaultUsers.
+  static Future<List<dynamic>> _fetchInitialUsers() async {
+    List<dynamic> initialData = [];
+
+    try {
+      final response = await http
+          .get(Uri.parse('$baseUrl/users'))
+          .timeout(const Duration(seconds: 5));
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body) as List<dynamic>;
+
+        initialData = responseData.map((user) {
+          return {
+            'id': user['id'],
+            'name': user['name'],
+            'email': user['email'],
+            'city': user['address']?['city'] ?? 'Unknown',
+          };
+        }).toList();
+      }
+    } catch (_) {
+      initialData = List<UserMap>.from(_defaultUsers);
+    }
+
+    if (initialData.isEmpty) {
+      initialData = List<UserMap>.from(_defaultUsers);
+    }
+
+    return initialData;
+  }
+
+  // Inisialisasi users.json jika belum tersedia (Non-Web).
   static Future<File> _ensureFileInitialized() async {
     final file = await getLocalFile();
 
     if (!await file.exists()) {
-      List<dynamic> initialData = [];
-
-      try {
-        final response = await http
-            .get(Uri.parse('$baseUrl/users'))
-            .timeout(const Duration(seconds: 5));
-
-        if (response.statusCode == 200) {
-          final responseData = jsonDecode(response.body) as List<dynamic>;
-
-          // Menyesuaikan struktur JSONPlaceholder dengan model User.
-          initialData = responseData.map((user) {
-            return {
-              'id': user['id'],
-              'name': user['name'],
-              'email': user['email'],
-              'city': user['address']?['city'] ?? 'Unknown',
-            };
-          }).toList();
-        }
-      } catch (_) {
-        // Menggunakan data default jika tidak ada koneksi internet.
-        initialData = _defaultUsers;
-      }
-
-      if (initialData.isEmpty) {
-        initialData = _defaultUsers;
-      }
-
+      final initialData = await _fetchInitialUsers();
       await file.writeAsString(
         const JsonEncoder.withIndent('  ').convert(initialData),
       );
@@ -66,34 +79,41 @@ class ApiService {
     return file;
   }
 
-  // Membaca seluruh data User dari file JSON lokal.
+  // Membaca seluruh data User dari file JSON lokal atau memori Web.
   static Future<List<dynamic>> _readJsonFile() async {
+    if (kIsWeb) {
+      _webMemoryUsers ??= await _fetchInitialUsers();
+      return _webMemoryUsers!;
+    }
+
     final file = await _ensureFileInitialized();
     final contents = await file.readAsString();
 
     return jsonDecode(contents) as List<dynamic>;
   }
 
-  // Menyimpan seluruh data User ke file JSON lokal.
+  // Menyimpan seluruh data User ke file JSON lokal atau memori Web.
   static Future<void> _writeJsonFile(List<dynamic> users) async {
-    final file = await getLocalFile();
+    if (kIsWeb) {
+      _webMemoryUsers = users;
+      return;
+    }
 
+    final file = await getLocalFile();
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert(users));
   }
 
   // GET: Mengambil seluruh data User.
   static Future<List<dynamic>> getUsers() async {
     await Future.delayed(const Duration(milliseconds: 250));
-
     return await _readJsonFile();
   }
 
   // GET: Mengambil detail User berdasarkan ID.
-  static Future<Map<String, dynamic>> getUser(int id) async {
+  static Future<UserMap> getUser(int id) async {
     await Future.delayed(const Duration(milliseconds: 250));
 
     final users = await _readJsonFile();
-
     final index = users.indexWhere(
       (user) => user['id'].toString() == id.toString(),
     );
@@ -102,11 +122,11 @@ class ApiService {
       throw Exception('Data User dengan ID $id tidak ditemukan.');
     }
 
-    return Map<String, dynamic>.from(users[index]);
+    return UserMap.from(users[index]);
   }
 
   // POST: Menambahkan User baru menggunakan ID berdasarkan NIM.
-  static Future<Map<String, dynamic>> createUser({
+  static Future<UserMap> createUser({
     required String nim,
     required String name,
     required String email,
@@ -144,7 +164,7 @@ class ApiService {
   }
 
   // PUT: Memperbarui nama dan email User.
-  static Future<Map<String, dynamic>> updateUser(
+  static Future<UserMap> updateUser(
     int id,
     String name,
     String email,
@@ -152,7 +172,6 @@ class ApiService {
     await Future.delayed(const Duration(milliseconds: 300));
 
     final users = await _readJsonFile();
-
     final index = users.indexWhere(
       (user) => user['id'].toString() == id.toString(),
     );
@@ -161,24 +180,21 @@ class ApiService {
       throw Exception('Gagal memperbarui User: ID $id tidak ditemukan.');
     }
 
-    final existing = Map<String, dynamic>.from(users[index]);
-
+    final existing = UserMap.from(users[index]);
     existing['name'] = name;
     existing['email'] = email;
 
     users[index] = existing;
-
     await _writeJsonFile(users);
 
     return existing;
   }
 
   // PATCH: Memperbarui sebagian data User, yaitu nama.
-  static Future<Map<String, dynamic>> patchUser(int id, String name) async {
+  static Future<UserMap> patchUser(int id, String name) async {
     await Future.delayed(const Duration(milliseconds: 300));
 
     final users = await _readJsonFile();
-
     final index = users.indexWhere(
       (user) => user['id'].toString() == id.toString(),
     );
@@ -187,12 +203,10 @@ class ApiService {
       throw Exception('Gagal mengubah nama User: ID $id tidak ditemukan.');
     }
 
-    final existing = Map<String, dynamic>.from(users[index]);
-
+    final existing = UserMap.from(users[index]);
     existing['name'] = name;
 
     users[index] = existing;
-
     await _writeJsonFile(users);
 
     return existing;
@@ -203,7 +217,6 @@ class ApiService {
     await Future.delayed(const Duration(milliseconds: 300));
 
     final users = await _readJsonFile();
-
     final index = users.indexWhere(
       (user) => user['id'].toString() == id.toString(),
     );
@@ -213,7 +226,6 @@ class ApiService {
     }
 
     users.removeAt(index);
-
     await _writeJsonFile(users);
 
     return true;
@@ -221,8 +233,12 @@ class ApiService {
 
   // Reset users.json ke data awal.
   static Future<void> resetToDefault() async {
-    final file = await getLocalFile();
+    if (kIsWeb) {
+      _webMemoryUsers = await _fetchInitialUsers();
+      return;
+    }
 
+    final file = await getLocalFile();
     if (await file.exists()) {
       await file.delete();
     }
@@ -231,7 +247,7 @@ class ApiService {
   }
 
   // Data default jika API tidak dapat diakses.
-  static final List<Map<String, dynamic>> _defaultUsers = [
+  static final List<UserMap> _defaultUsers = [
     {
       'id': 1,
       'name': 'Leanne Graham',
