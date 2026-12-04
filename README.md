@@ -17,7 +17,7 @@
 
 | Keterangan | Detail |
 | :--- | :--- |
-| **Nama Lengkap** | **Virgi Alfarizky** |
+| **Nama Lengkap** | **Virgi Al Farizky Saputra** |
 | **NIM** | `20240801063` |
 | **Program Studi** | Teknik Informatika — Universitas Esa Unggul |
 | **Akun GitHub** | [@VirgiAS777](https://github.com/VirgiAS777) |
